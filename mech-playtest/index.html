@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Mech TCG playtest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --bg: #080808; --surface: #131313; --border: #2a2a2a; --accent: #e8601c; --text: #f0f0f0; --muted: #a5a5a5;
+  --head: 'Space Grotesk', sans-serif; --body: 'Inter', sans-serif; }
+body { background: var(--bg); color: var(--text); font: 16px/1.65 var(--body); }
+main { max-width: 860px; margin: 0 auto; padding: 3rem clamp(1.1rem, 4vw, 2rem) 5rem; }
+h1 { font: 700 clamp(2.1rem, 6vw, 3.2rem)/1.1 var(--head); letter-spacing: -.03em; }
+h2 { font: 700 1.45rem/1.25 var(--head); margin: 3.2rem 0 .9rem; }
+p + p { margin-top: .8rem; }
+.lead { color: var(--muted); font-size: 1.1rem; margin: 1rem 0 1.8rem; max-width: 62ch; }
+img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
+.get { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem 1.3rem; margin-bottom: 2rem; }
+.btn { font: 600 1rem var(--body); color: #160800; background: var(--accent); border: 0; border-radius: 6px; padding: .8rem 1.5rem;
+  text-decoration: none; cursor: pointer; }
+.btn:hover { filter: brightness(1.12); }
+.btn.off { background: #333; color: #aaa; cursor: default; filter: none; }
+.btn.small { padding: .45rem .9rem; font-size: .9rem; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.note { color: var(--muted); font-size: .93rem; }
+.join { border: 1px solid var(--accent); border-radius: 8px; padding: 1rem 1.2rem; margin-bottom: 2rem; }
+.join div { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1rem; margin-top: .3rem; }
+code { font: 1rem ui-monospace, Consolas, monospace; background: #1d1d1d; border-radius: 4px; padding: .1rem .4rem; overflow-wrap: anywhere; }
+.join code { font-size: 1.25rem; }
+ol, ul { padding-left: 1.35rem; }
+li { margin: .5rem 0; }
+li::marker { color: var(--accent); font-weight: 600; }
+details { border-top: 1px solid var(--border); padding: .9rem 0; }
+details:last-of-type { border-bottom: 1px solid var(--border); }
+summary { cursor: pointer; font-weight: 600; }
+details > :not(summary) { margin-top: .7rem; }
+input { font: 1rem ui-monospace, Consolas, monospace; color: var(--text); background: var(--surface); border: 1px solid #444; border-radius: 6px;
+  padding: .45rem .7rem; width: min(100%, 17rem); }
+.row { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; }
+[hidden] { display: none !important; }
+@media (max-width: 620px) { .pair { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Mech TCG playtest</h1>
+  <p class="lead">A 1v1 card game played from inside a mech's cockpit. You and your opponent plan the turn in secret, then watch both plans
+    play out at once. It's an early test build, so expect rough edges.</p>
+
+  <div class="get">
+    <a class="btn" id="download">Download for Windows</a>
+    <span class="note" id="size"></span>
+  </div>
+
+  <section class="join" id="join" hidden>
+    <strong>Your opponent's address</strong>
+    <div><code id="host"></code><button class="btn small" data-copy="host">Copy</button></div>
+  </section>
+
+  <img src="plan.webp" width="1280" height="720" alt="The cockpit: four timesteps on the console with cards planned on them, and the enemy mech outside the window">
+
+  <h2>Join a match</h2>
+  <ol>
+    <li>Download the zip and unpack the whole folder. Keep the two files in it together.</li>
+    <li>Run <code>MechGame.exe</code>. If Windows says it protected your PC, choose <strong>More info</strong>, then <strong>Run anyway</strong>.
+      The game isn't signed, so Windows doesn't recognise it.</li>
+    <li>Pick a deck under <strong>Your deck</strong>. Baseline is the simplest one to start with.</li>
+    <li>Type your opponent's address in the box next to <strong>Join</strong>, leave the port at 27015, and press <strong>Join</strong>.</li>
+  </ol>
+  <p class="note">Want to practise first? <strong>Practice vs AI</strong> needs no connection.</p>
+
+  <h2>How a turn works</h2>
+  <ul>
+    <li>Each turn has four timesteps. Put up to one card from your hand on each. Your opponent does the same, and neither of you sees the other's plan.</li>
+    <li>Pull the <strong>Ready</strong> lever. The turn then plays out from timestep 1 to 4. Within a timestep, the card with the lowest Initiative goes first.</li>
+    <li>Some cards leave a <strong>Sub Card</strong> behind: a gun, armor or a trap that stays on that timestep and acts again every turn.</li>
+    <li>You gain 1 Fuel each turn, and stronger cards cost Fuel. At the end of the turn you keep 2 cards and discard the rest.</li>
+    <li>The first mech to run out of hull loses.</li>
+  </ul>
+  <div class="pair">
+    <img src="hit.webp" width="1280" height="720" loading="lazy" alt="A hit landing on the cockpit during a turn">
+    <img src="title.webp" width="1280" height="720" loading="lazy" alt="The title screen, with the deck picker and the Host and Join buttons">
+  </div>
+
+  <h2>If something goes wrong</h2>
+  <details>
+    <summary>It won't connect</summary>
+    <p>Check the address for typos and make sure your opponent has pressed Host. If it still fails, the host's router or firewall is
+      probably blocking UDP port 27015.</p>
+  </details>
+  <details>
+    <summary>Something looked wrong during the match</summary>
+    <p>Make sure you both downloaded the same build, since different builds can't play each other properly. Then please send me the newest file from this folder, with
+      a line about what happened and on which turn:</p>
+    <p><code id="logs">%APPDATA%\Godot\app_userdata\MechGame\logs</code> <button class="btn small" data-copy="logs">Copy</button></p>
+    <p class="note">Paste it into the address bar of a File Explorer window.</p>
+  </details>
+  <details>
+    <summary>I'm the one hosting</summary>
+    <p>Press <strong>Host</strong> and allow the game through the Windows firewall. Over the internet, forward UDP port 27015 on your router,
+      or have both players on the same VPN, such as ZeroTier or Tailscale.</p>
+    <p>To send an invite with your address already filled in:</p>
+    <form class="row" id="invite">
+      <input id="addr" aria-label="Your address" placeholder="Your address" autocomplete="off" spellcheck="false">
+      <button class="btn small">Copy invite link</button>
+      <span class="note" id="said" role="status"></span>
+    </form>
+    <p class="note">The address is only in the link you send. It isn't stored on this site.</p>
+  </details>
+</main>
+<script>
+// dl=1 makes it download at once. Replacing the zip in Dropbox keeps this link working.
+const DOWNLOAD = "https://www.dropbox.com/scl/fi/0jb3h01n9bypy1j23u7iq/MechGame.zip?rlkey=i6v3nznndp13h0wt54xstuy8e&dl=1";
+const SIZE = "363 MB, Windows 64-bit, build of 22 December 2026";
+
+const $ = id => document.getElementById(id);
+const okHost = s => /^[A-Za-z0-9.:\-]{1,253}$/.test(s);
+
+$("size").textContent = SIZE;
+if (DOWNLOAD) $("download").href = DOWNLOAD;
+else { $("download").textContent = "Download coming soon"; $("download").classList.add("off"); }
+
+function readInvite() {
+  const h = new URLSearchParams(location.hash.slice(1)).get("host") || "";
+  $("join").hidden = !okHost(h);
+  if (okHost(h)) $("host").textContent = h;
+}
+addEventListener("hashchange", readInvite);
+readInvite();
+
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch { return false; }
+}
+for (const b of document.querySelectorAll("[data-copy]")) b.onclick = async () => {
+  b.textContent = await copy($(b.dataset.copy).textContent) ? "Copied" : "Select it and press Ctrl+C";
+  setTimeout(() => b.textContent = "Copy", 2000);
+};
+$("invite").onsubmit = async e => {
+  e.preventDefault();
+  const a = $("addr").value.trim();
+  if (!okHost(a)) { $("said").textContent = "That doesn't look like an address."; return; }
+  const link = location.href.split("#")[0] + "#host=" + encodeURIComponent(a);
+  $("said").textContent = await copy(link) ? "Copied." : link;
+};
+</script>
+</body>
+</html>
